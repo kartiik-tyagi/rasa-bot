@@ -1,0 +1,49 @@
+version: "3.1"
+rules:
+  - rule: handover to agent
+    steps:
+      - intent: handover_to_agent
+      - action: utter_handover_ack
+      - action: action_trigger_agent_handover
+
+  - rule: greet user
+    steps:
+      - intent: greet
+      - action: utter_greet
+
+  - rule: bot silence - any intent during handover (catch-all)
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - handover_active: true
+    steps:
+      - intent: greet
+      - action: action_silent_handover
+
+  - rule: bot silence - ask_order_status during handover
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - handover_active: true
+    steps:
+      - intent: ask_order_status
+      - action: action_silent_handover
+
+  - rule: bot silence - provide_order_id during handover
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - handover_active: true
+    steps:
+      - intent: provide_order_id
+      - action: action_silent_handover
+
+  - rule: bot silence - handover_to_agent intent during active handover
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - handover_active: true
+    steps:
+      - intent: handover_to_agent
+      - action: action_silent_handover
+

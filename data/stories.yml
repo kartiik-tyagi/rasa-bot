@@ -1,0 +1,10 @@
+version: "3.1"
+stories:
+
+- story: order tracking flow
+  steps:
+    - intent: ask_order_status
+    - action: utter_ask_order_id
+    - intent: provide_order_id
+    - action: action_fetch_order_status
+

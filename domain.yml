@@ -1,0 +1,63 @@
+version: "3.1"
+
+intents:
+  - greet
+  - ask_order_status
+  - provide_order_id
+  - handover_to_agent
+
+entities:
+  - order_id
+
+slots:
+  order_id:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: order_id
+  handover_active:
+    type: bool
+    influence_conversation: true
+    initial_value: false
+    mappings:
+      - type: custom
+  handover_reason:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  handover_timestamp:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  handover_api_failed:
+    type: bool
+    influence_conversation: false
+    initial_value: false
+    mappings:
+      - type: custom
+  handover_error:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+responses:
+  utter_greet:
+    - text: "Hi, how are you? How may I assist you today?"
+
+  utter_ask_order_id:
+    - text: "Sure! Please provide your Order ID."
+
+  utter_show_api_response:
+    - text: "Here is your order information:\n```json\n{json}\n```"
+
+  utter_handover_ack:
+    - text: "Connecting you to a live agent. Please hold..."
+
+actions:
+  - action_fetch_order_status
+  - action_trigger_agent_handover
+  - action_silent_handover
