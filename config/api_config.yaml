@@ -1,0 +1,47 @@
+conversation_server:
+  auth_token: ''
+  base_url: http://192.168.1.5:8998/app/v2
+  bot_id: support-chatbot
+  endpoints:
+    handover_notify: /chatbot/{bot_id}/handover
+    message_persist: ''
+    persist_message: /chatbot/{bot_id}/message
+    session_init: /chatbot/{bot_id}/session
+    session_status: /chatbot/{bot_id}/session/{session_id}/status
+  retry:
+    backoff_multiplier: 2
+    delay_seconds: 1
+    max_attempts: 3
+  standalone_mode: true
+  timeout_seconds: 10
+  token: Opaque abcd
+error_messages:
+  connection_error: I'm having trouble connecting. Please try again.
+  server_error: Something went wrong. Please try again later.
+  session_error: Session error. Please refresh and try again.
+  timeout_error: The request took too long. Please try again.
+message_persistence:
+  enabled: true
+  message_types:
+    file: FILE
+    image: IMAGE
+    text: TEXT
+  sender_types:
+    agent: agent
+    bot: bot
+    system: system
+    user: user
+server:
+  action_port: 5055
+  cors:
+    enabled: true
+    origins: '*'
+  host: 0.0.0.0
+  port: 5005
+timeouts:
+  api_call: 10
+  handover_wait: 300
+  poll_interval: 2000
+webhooks:
+  agent_message: /agent-msg
+  agent_release: /agent-release

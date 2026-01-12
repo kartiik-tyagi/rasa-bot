@@ -81,10 +81,13 @@ class ActionTriggerAgentHandover(Action):
             True if successful, False otherwise
         """
         logger = logging.getLogger(__name__)
-        handover_url = os.getenv(
-            "HANDOVER_API_URL",
-            "http://192.168.100.150:8998/api/v2/channel/bot/session/handover-notify"
-        )
+        
+        # Get configuration from environment or use defaults
+        # URL format: {base_url}/app/v2/chatbot/{bot_id}/handover
+        base_url = os.getenv("CONVERSATION_SERVER_URL", "http://192.168.1.5:8998")
+        bot_id = os.getenv("BOT_ID", "support-chatbot")
+        handover_url = f"{base_url}/app/v2/chatbot/{bot_id}/handover"
+        
         handover_token = os.getenv("HANDOVER_API_TOKEN", "Opaque abcd")
         
         headers = {
@@ -92,9 +95,14 @@ class ActionTriggerAgentHandover(Action):
             "Content-Type": "application/json"
         }
         
+        # Build payload matching the conversation server API format
         payload = {
             "sessionId": session_id,
-            "reason": reason
+            "reason": reason,
+            "priority": 5,
+            "summary": f"Handover requested: {reason}",
+            "customerName": "",
+            "customerContact": ""
         }
         
         try:

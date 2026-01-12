@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rasa Chatbot Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #5a4fcf;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --sidebar-bg: #0f3460;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e4;
+        }
+
+        .sidebar {
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            padding: 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+        }
+
+        .sidebar .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar .logo h4 {
+            color: #fff;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .sidebar .logo small {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .nav-pills .nav-link {
+            color: rgba(255,255,255,0.7);
+            padding: 15px 20px;
+            border-radius: 0;
+            margin: 2px 0;
+            transition: all 0.3s;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .nav-pills .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            padding: 20px 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 20px;
+        }
+
+        .card-title {
+            color: #fff;
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-card .stat-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+
+        .stat-card.primary .stat-icon { color: var(--primary-color); }
+        .stat-card.success .stat-icon { color: var(--success-color); }
+        .stat-card.warning .stat-icon { color: var(--warning-color); }
+        .stat-card.danger .stat-icon { color: var(--danger-color); }
+        .stat-card.info .stat-icon { color: var(--info-color); }
+
+        .table {
+            color: #e4e4e4;
+        }
+
+        .table thead th {
+            border-color: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+            font-weight: 600;
+        }
+
+        .table tbody td {
+            border-color: rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        .badge-ai { background: var(--success-color); }
+        .badge-pending { background: var(--warning-color); color: #000; }
+        .badge-agent { background: var(--info-color); }
+        .badge-closed { background: var(--secondary-color); }
+
+        .btn-action {
+            padding: 5px 12px;
+            font-size: 0.85rem;
+            margin: 2px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 0 0 0.2rem rgba(90, 79, 207, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .form-label {
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-title {
+            color: #fff;
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        .health-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .health-indicator.healthy { background: var(--success-color); }
+        .health-indicator.degraded { background: var(--warning-color); }
+        .health-indicator.unhealthy { background: var(--danger-color); }
+
+        .config-json {
+            background: #0d1b2a;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .rule-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .rule-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--primary-color);
+        }
+
+        .rule-card .rule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rule-card .rule-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .rule-card .rule-type {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--primary-color);
+        }
+
+        .rule-card .rule-details {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+        }
+
+        .chat-test-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .chat-message.user {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .chat-message .message-bubble {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 100%;
+        }
+
+        .chat-message.user .message-bubble {
+            background: var(--primary-color);
+            color: #fff;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-message.bot .message-bubble {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-message.system .message-bubble {
+            background: rgba(255,193,7,0.2);
+            color: var(--warning-color);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .chat-input {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .loading-spinner {
+            display: none;
+        }
+
+        .loading-spinner.active {
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .refreshing {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <div class="logo">
+                    <h4><i class="bi bi-robot"></i> Rasa Admin</h4>
+                    <small>Chatbot Dashboard</small>
+                </div>
+                <ul class="nav nav-pills flex-column mt-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="sessions">
+                            <i class="bi bi-chat-dots"></i> Sessions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="rules">
+                            <i class="bi bi-gear"></i> Handover Rules
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="config">
+                            <i class="bi bi-sliders"></i> Configuration
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="test">
+                            <i class="bi bi-chat-square-text"></i> Chat Test
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="logs">
+                            <i class="bi bi-terminal"></i> Logs
+                        </a>
+                    </li>
+                </ul>
+                <div class="mt-auto p-3" style="position: absolute; bottom: 0; width: 100%;">
+                    <div class="d-flex align-items-center">
+                        <span class="health-indicator" id="serverHealth"></span>
+                        <small id="serverStatus">Checking...</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 id="pageTitle">Dashboard</h3>
+                        <small class="text-muted" id="lastUpdated">Last updated: --</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-light btn-sm me-2" onclick="refreshData()">
+                            <i class="bi bi-arrow-clockwise" id="refreshIcon"></i> Refresh
+                        </button>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                            <i class="bi bi-gear"></i> Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="section-dashboard" class="section-content">
+                    <!-- Server Mode Banner -->
+                    <div class="alert mb-4" id="serverModeBanner" style="border-radius: 10px;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong id="serverModeText">Loading...</strong>
+                                <span class="ms-2 text-muted" id="serverModeDescription"></span>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-light" id="toggleModeBtn" onclick="toggleServerMode()">
+                                    <i class="bi bi-toggle-on"></i> Switch Mode
+                                </button>
+                                <button class="btn btn-sm btn-outline-info ms-2" onclick="testBackendConnection()">
+                                    <i class="bi bi-wifi"></i> Test Connection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Row -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card primary">
+                                <div class="stat-icon"><i class="bi bi-chat-dots"></i></div>
+                                <div class="stat-value" id="statTotalSessions">0</div>
+                                <div class="stat-label">Total Sessions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card success">
+                                <div class="stat-icon"><i class="bi bi-robot"></i></div>
+                                <div class="stat-value" id="statAiMode">0</div>
+                                <div class="stat-label">AI Mode</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card warning">
+                                <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+                                <div class="stat-value" id="statHandovers">0</div>
+                                <div class="stat-label">Active Handovers</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card info">
+                                <div class="stat-icon"><i class="bi bi-list-check"></i></div>
+                                <div class="stat-value" id="statRules">0</div>
+                                <div class="stat-label">Active Rules</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Sessions & System Health -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title">Recent Sessions</h5>
+                                    <a href="#" class="text-primary" onclick="showSection('sessions')">View All</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="recentSessionsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>Session ID</th>
+                                                    <th>User</th>
+                                                    <th>Status</th>
+                                                    <th>Messages</th>
+                                                    <th>Last Activity</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Populated by JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">System Health</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Rasa Server</span>
+                                            <span id="healthRasa"><span class="health-indicator healthy"></span> Online</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Action Server</span>
+                                            <span id="healthActions"><span class="health-indicator healthy"></span> Online</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span>State Manager</span>
+                                            <span id="healthState"><span class="health-indicator healthy"></span> Active</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between">
+                                            <span>Backend Client</span>
+                                            <span id="healthBackend"><span class="health-indicator"></span> <span></span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessions Section -->
+                <div id="section-sessions" class="section-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title">All Sessions</h5>
+                            <div>
+                                <select class="form-select form-select-sm d-inline-block w-auto me-2" id="sessionFilter">
+                                    <option value="">All Status</option>
+                                    <option value="ai_mode">AI Mode</option>
+                                    <option value="handover_pending">Handover Pending</option>
+                                    <option value="agent_mode">Agent Mode</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="sessionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Session ID</th>
+                                            <th>User ID</th>
+                                            <th>Status</th>
+                                            <th>Agent</th>
+                                            <th>Messages</th>
+                                            <th>Created</th>
+                                            <th>Last Activity</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules Section -->
+                <div id="section-rules" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Handover Rules</h5>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ruleModal" onclick="openRuleModal()">
+                            <i class="bi bi-plus-lg"></i> Add Rule
+                        </button>
+                    </div>
+                    <div id="rulesContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Config Section -->
+                <div id="section-config" class="section-content" style="display: none;">
+                    <!-- Config Tabs -->
+                    <ul class="nav nav-tabs mb-3" id="configTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-config-tab="api">
+                                <i class="bi bi-cloud"></i> API Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-config-tab="bot">
+                                <i class="bi bi-robot"></i> Bot Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-config-tab="raw">
+                                <i class="bi bi-code-slash"></i> Raw JSON
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- API Settings Tab -->
+                    <div id="config-tab-api" class="config-tab-content">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title"><i class="bi bi-server me-2"></i>Conversation Server</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Base URL</label>
+                                            <input type="text" class="form-control" id="configApiBaseUrl" placeholder="http://192.168.1.5:8998/api/v2">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Bot ID</label>
+                                            <input type="text" class="form-control" id="apiBotId" placeholder="support-chatbot">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Auth Token</label>
+                                            <input type="password" class="form-control" id="apiAuthToken" placeholder="Bearer token...">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Request Timeout (seconds)</label>
+                                            <input type="number" class="form-control" id="apiTimeout" value="10">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Standalone Mode</label>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="apiStandaloneMode">
+                                                <label class="form-check-label" for="apiStandaloneMode">
+                                                    Run without conversation server
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title"><i class="bi bi-link-45deg me-2"></i>Endpoints</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Session Init</label>
+                                            <input type="text" class="form-control" id="apiEndpointSession" placeholder="/chatbot/{bot_id}/session">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Message Persist</label>
+                                            <input type="text" class="form-control" id="apiEndpointMessage" placeholder="/chatbot/{bot_id}/message">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Handover Notify</label>
+                                            <input type="text" class="form-control" id="apiEndpointHandover" placeholder="/chatbot/{bot_id}/handover">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Session Status</label>
+                                            <input type="text" class="form-control" id="apiEndpointStatus" placeholder="/chatbot/{bot_id}/session/{session_id}/status">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary" onclick="saveApiConfig()">
+                                <i class="bi bi-save me-1"></i> Save API Settings
+                            </button>
+                            <button class="btn btn-outline-info ms-2" onclick="testBackendConnection()">
+                                <i class="bi bi-wifi me-1"></i> Test Connection
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot Settings Tab -->
+                    <div id="config-tab-bot" class="config-tab-content" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title"><i class="bi bi-chat-heart me-2"></i>Greetings & Messages</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Welcome Greetings (one per line)</label>
+                                            <textarea class="form-control" id="botGreetings" rows="4" placeholder="Hello! How can I help you today?&#10;Hi there! What can I do for you?"></textarea>
+                                            <small class="text-muted">One greeting per line. Random one will be shown.</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Handover Message</label>
+                                            <input type="text" class="form-control" id="botHandoverMsg" placeholder="Connecting you to an agent...">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Bot Sender Name</label>
+                                            <input type="text" class="form-control" id="botSenderName" placeholder="Assistant">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title"><i class="bi bi-clock-history me-2"></i>Session Settings</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Session Timeout (seconds)</label>
+                                            <input type="number" class="form-control" id="botSessionTimeout" value="1800">
+                                            <small class="text-muted">Inactive sessions will expire after this time.</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Handover Timeout (seconds)</label>
+                                            <input type="number" class="form-control" id="botHandoverTimeout" value="300">
+                                            <small class="text-muted">Auto-release if no agent responds.</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Max Session History</label>
+                                            <input type="number" class="form-control" id="botMaxHistory" value="100">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary" onclick="saveBotConfig()">
+                                <i class="bi bi-save me-1"></i> Save Bot Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Raw JSON Tab -->
+                    <div id="config-tab-raw" class="config-tab-content" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title">Bot Configuration</h5>
+                                        <button class="btn btn-sm btn-outline-light" onclick="reloadConfig()">
+                                            <i class="bi bi-arrow-repeat"></i> Reload
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <pre class="config-json" id="botConfigJson">Loading...</pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title">API Configuration</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <pre class="config-json" id="apiConfigJson">Loading...</pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Test Section -->
+                <div id="section-test" class="section-content" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card chat-test-container">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title"><i class="bi bi-chat-square-text"></i> Chat Test</h5>
+                                    <div>
+                                        <span class="badge bg-secondary" id="testSessionId">No Session</span>
+                                        <button class="btn btn-sm btn-outline-warning ms-2" onclick="resetTestChat()">
+                                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="chat-messages" id="chatMessages">
+                                    <div class="text-center text-muted py-5">
+                                        <i class="bi bi-chat-dots" style="font-size: 3rem;"></i>
+                                        <p class="mt-2">Start a conversation to test the chatbot</p>
+                                        <button class="btn btn-primary" onclick="initTestChat()">Start Chat</button>
+                                    </div>
+                                </div>
+                                <div class="chat-input">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="chatInput" placeholder="Type a message..." disabled onkeypress="if(event.key==='Enter') sendTestMessage()">
+                                        <button class="btn btn-primary" onclick="sendTestMessage()" id="sendBtn" disabled>
+                                            <i class="bi bi-send"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Session Info</h5>
+                                </div>
+                                <div class="card-body" id="testSessionInfo">
+                                    <p class="text-muted">No active test session</p>
+                                </div>
+                            </div>
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5 class="card-title">Simulate Agent</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control" id="agentMessage" placeholder="Agent message...">
+                                    </div>
+                                    <button class="btn btn-info w-100 mb-2" onclick="sendAgentMessage()" id="agentMsgBtn" disabled>
+                                        <i class="bi bi-person-badge"></i> Send as Agent
+                                    </button>
+                                    <button class="btn btn-warning w-100" onclick="releaseSession()" id="releaseBtn" disabled>
+                                        <i class="bi bi-box-arrow-right"></i> Release Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs Section -->
+                <div id="section-logs" class="section-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title">Activity Logs</h5>
+                            <button class="btn btn-sm btn-outline-light" onclick="clearLogs()">
+                                <i class="bi bi-trash"></i> Clear
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <pre class="config-json" id="logsContainer" style="max-height: 500px;">Logs will appear here...</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rule Modal -->
+    <div class="modal fade" id="ruleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ruleModalTitle">Add Handover Rule</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ruleForm">
+                        <input type="hidden" id="ruleId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Rule Name</label>
+                                    <input type="text" class="form-control" id="ruleName" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Rule Type</label>
+                                    <select class="form-select" id="ruleType" onchange="updateRuleFields()">
+                                        <option value="intent">Intent Match</option>
+                                        <option value="keyword">Keyword Match</option>
+                                        <option value="confidence">Low Confidence</option>
+                                        <option value="fallback_count">Fallback Count</option>
+                                        <option value="message_count">Message Count</option>
+                                        <option value="business_hours">Business Hours</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Priority</label>
+                                    <input type="number" class="form-control" id="rulePriority" value="50" min="1" max="100">
+                                    <small class="text-muted">Higher = checked first (1-100)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Enabled</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="ruleEnabled" checked>
+                                        <label class="form-check-label" for="ruleEnabled">Active</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic fields based on type -->
+                        <div id="dynamicFields">
+                            <!-- Intent fields -->
+                            <div id="intentFields">
+                                <div class="mb-3">
+                                    <label class="form-label">Intents (comma-separated)</label>
+                                    <input type="text" class="form-control" id="ruleIntents" placeholder="transfer_agent, request_human">
+                                </div>
+                            </div>
+                            <!-- Keyword fields -->
+                            <div id="keywordFields" style="display:none;">
+                                <div class="mb-3">
+                                    <label class="form-label">Keywords (comma-separated)</label>
+                                    <input type="text" class="form-control" id="ruleKeywords" placeholder="human, agent, help">
+                                </div>
+                            </div>
+                            <!-- Threshold fields -->
+                            <div id="thresholdFields" style="display:none;">
+                                <div class="mb-3">
+                                    <label class="form-label">Threshold</label>
+                                    <input type="number" class="form-control" id="ruleThreshold" step="0.1" value="0.3">
+                                </div>
+                            </div>
+                            <!-- Business hours fields -->
+                            <div id="businessHoursFields" style="display:none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Start Time</label>
+                                            <input type="time" class="form-control" id="ruleStartTime" value="09:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">End Time</label>
+                                            <input type="time" class="form-control" id="ruleEndTime" value="17:00">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Custom Message (optional)</label>
+                            <textarea class="form-control" id="ruleMessage" rows="2" placeholder="Message shown when rule triggers"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveRule()">Save Rule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">API Base URL</label>
+                        <input type="text" class="form-control" id="settingsApiUrl" value="http://localhost:5005">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Auto Refresh Interval (seconds)</label>
+                        <input type="number" class="form-control" id="settingsRefreshInterval" value="30" min="5">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="settingsAutoRefresh" checked>
+                            <label class="form-check-label" for="settingsAutoRefresh">Enable Auto Refresh</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSettings()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

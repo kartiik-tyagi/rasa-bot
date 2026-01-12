@@ -1,0 +1,118 @@
+# ============================================================================
+# Bot Configuration
+# ============================================================================
+# This file contains all configurable settings for the chatbot.
+# Admin can modify these settings without code changes.
+#
+# Environment Variables:
+#   Use ${VAR_NAME:default} syntax for environment variable substitution.
+#   Example: ${BOT_NAME:Customer Support Bot}
+# ============================================================================
+
+# Bot Identity
+bot:
+  id: "${BOT_ID:customer-support-bot}"
+  name: "${BOT_NAME:Customer Support Bot}"
+  version: "1.0.0"
+  description: "AI-powered customer support chatbot with human handover capability"
+
+# Greeting Messages
+# One will be randomly selected when user starts chat
+greetings:
+  - "Hi! 👋 How can I help you today?"
+  - "Hello! Welcome to our support. What can I assist you with?"
+  - "Hey there! I'm here to help. What's on your mind?"
+
+# Handover Related Messages
+handover_messages:
+  # When handover is triggered
+  connecting: "I'm connecting you to a live agent. Please hold on..."
+  
+  # When agent joins (use {agent_name} placeholder)
+  agent_joined: "Great news! {agent_name} has joined the chat and will assist you now."
+  
+  # When agent leaves
+  agent_left: "The agent has ended the chat. I'm back to help if you need anything else!"
+  
+  # While waiting for agent
+  waiting: "Please wait while we find an available agent for you..."
+  
+  # If no agent available after timeout
+  timeout: "Sorry, all our agents are currently busy. Would you like to leave your contact for a callback?"
+  
+  # When suggesting handover (not forcing)
+  suggest: "I'm having trouble understanding. Would you like to speak with a human agent?"
+  
+  # Confirmation when user requests agent
+  confirm_request: "Sure! Let me connect you to one of our support agents."
+
+# Fallback Messages
+# Used when bot doesn't understand
+fallback_messages:
+  - "I'm sorry, I didn't quite understand that. Could you rephrase?"
+  - "I'm not sure I follow. Can you tell me more?"
+  - "Hmm, I'm having trouble understanding. Could you try again differently?"
+
+# Session Settings
+session:
+  # Minutes before session is considered idle
+  idle_timeout_minutes: 30
+  
+  # Maximum messages before suggesting handover
+  max_messages_warning: 50
+  
+  # Session cleanup - remove closed sessions after N hours
+  cleanup_after_hours: 24
+
+# Logging Configuration
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "${LOG_LEVEL:INFO}"
+  
+  # Log file path (relative to project root)
+  file: "logs/chatbot.log"
+  
+  # Maximum log file size in MB
+  max_size_mb: 10
+  
+  # Number of backup files to keep
+  backup_count: 5
+  
+  # Log format
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# State Backup Settings
+state_backup:
+  # Enable periodic state backup
+  enabled: true
+  
+  # Backup interval in seconds
+  interval_seconds: 30
+  
+  # Backup file path
+  file: "data/state/sessions.json"
+
+# Feature Flags
+features:
+  # Enable hot-reload of configuration files
+  hot_reload: true
+  
+  # Hot-reload check interval in seconds
+  hot_reload_interval: 5
+  
+  # Enable detailed debug logging
+  debug_mode: "${DEBUG_MODE:false}"
+  
+  # Enable admin API
+  admin_api_enabled: true
+  
+  # Require authentication for admin API
+  admin_api_auth: "${ADMIN_API_AUTH:false}"
+
+# Admin API Settings
+admin:
+  # Secret key for admin authentication (if enabled)
+  secret_key: "${ADMIN_SECRET_KEY:change-this-in-production}"
+  
+  # API rate limiting (requests per minute)
+  rate_limit: 60

@@ -1,0 +1,160 @@
+{
+  "version": "1.0",
+  "description": "Handover rules configuration. Admin can add, modify, or disable rules.",
+  "last_updated": "2026-01-10T00:00:00Z",
+  
+  "rules": [
+    {
+      "id": "rule_explicit_request",
+      "name": "User Explicitly Requests Agent",
+      "description": "Triggers when user intent is to talk to a human agent",
+      "enabled": true,
+      "priority": 100,
+      "type": "intent",
+      "conditions": {
+        "intent": "handover_to_agent"
+      },
+      "action": "immediate_handover",
+      "message": "Sure! Let me connect you to one of our support agents. Please hold on..."
+    },
+    {
+      "id": "rule_frustrated_keywords",
+      "name": "Frustrated User Detection",
+      "description": "Triggers when user uses frustration-indicating keywords",
+      "enabled": true,
+      "priority": 90,
+      "type": "keyword",
+      "conditions": {
+        "keywords": [
+          "frustrated",
+          "angry",
+          "terrible",
+          "worst",
+          "horrible",
+          "useless",
+          "stupid bot",
+          "hate this",
+          "manager",
+          "supervisor",
+          "complaint",
+          "sue",
+          "lawyer",
+          "legal action"
+        ],
+        "match_any": true
+      },
+      "action": "immediate_handover",
+      "message": "I understand you're frustrated. Let me connect you with someone who can help better."
+    },
+    {
+      "id": "rule_sensitive_topics",
+      "name": "Sensitive Topics Auto-Escalate",
+      "description": "Automatically escalates sensitive topics to human agents",
+      "enabled": true,
+      "priority": 95,
+      "type": "keyword",
+      "conditions": {
+        "keywords": [
+          "refund",
+          "cancel subscription",
+          "cancel account",
+          "delete account",
+          "money back",
+          "not working",
+          "broken",
+          "emergency",
+          "urgent"
+        ],
+        "match_any": true
+      },
+      "action": "immediate_handover",
+      "message": "This requires special attention. I'm connecting you to a specialist who can help."
+    },
+    {
+      "id": "rule_low_confidence",
+      "name": "Bot Confusion - Low NLU Confidence",
+      "description": "Suggests handover when bot consistently fails to understand",
+      "enabled": true,
+      "priority": 70,
+      "type": "confidence",
+      "conditions": {
+        "below": 0.35,
+        "consecutive_count": 2
+      },
+      "action": "suggest_handover",
+      "message": "I'm having trouble understanding your request. Would you like to speak with a human agent?"
+    },
+    {
+      "id": "rule_multiple_fallbacks",
+      "name": "Multiple Fallback Responses",
+      "description": "Triggers after multiple consecutive fallback responses",
+      "enabled": true,
+      "priority": 75,
+      "type": "fallback_count",
+      "conditions": {
+        "count": 3
+      },
+      "action": "immediate_handover",
+      "message": "I apologize for the confusion. Let me connect you to an agent who can assist you better."
+    },
+    {
+      "id": "rule_long_conversation",
+      "name": "Long Conversation Warning",
+      "description": "Suggests agent after extended conversation without resolution",
+      "enabled": false,
+      "priority": 50,
+      "type": "message_count",
+      "conditions": {
+        "above": 15
+      },
+      "action": "suggest_handover",
+      "message": "We've been chatting for a while. Would you prefer to speak with a human agent?"
+    },
+    {
+      "id": "rule_explicit_human",
+      "name": "Explicit Human Request Keywords",
+      "description": "Triggers when user explicitly asks for human help",
+      "enabled": true,
+      "priority": 98,
+      "type": "keyword",
+      "conditions": {
+        "keywords": [
+          "talk to human",
+          "real person",
+          "actual person",
+          "human agent",
+          "live agent",
+          "customer service",
+          "speak to someone",
+          "representative",
+          "support agent",
+          "real human"
+        ],
+        "match_any": true
+      },
+      "action": "immediate_handover",
+      "message": "Of course! I'll connect you with a human agent right away."
+    }
+  ],
+  
+  "global_settings": {
+    "handover_timeout_seconds": 300,
+    "max_wait_message": "All agents are currently busy. Would you like us to call you back, or would you prefer to continue with me?",
+    
+    "business_hours": {
+      "enabled": false,
+      "timezone": "UTC",
+      "hours": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "days": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      "outside_hours_message": "Our agents are available Mon-Fri 9AM-6PM. I'll continue to assist you in the meantime."
+    },
+    
+    "fallback_behavior": {
+      "suggest_after_failures": 2,
+      "force_after_failures": 4
+    }
+  }
+}

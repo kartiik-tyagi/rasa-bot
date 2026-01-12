@@ -1,0 +1,1189 @@
+{
+  "info": {
+    "_postman_id": "rasa-chatbot-server-v2",
+    "name": "Rasa Chatbot Server API",
+    "description": "Complete API collection for testing the Rasa Chatbot Server.\n\nThis collection covers:\n- Session management (init, webhook, poll)\n- Handover operations (agent-msg, agent-release)\n- Admin API (rules, sessions, config, stats)\n- Health checks\n\nBase URL: http://localhost:5005/webhooks/enhanced_orchestrator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5005",
+      "type": "string"
+    },
+    {
+      "key": "channelPath",
+      "value": "/webhooks/enhanced_orchestrator",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "test_user_001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🚀 Session Management",
+      "description": "Core session and messaging endpoints",
+      "item": [
+        {
+          "name": "1. Initialize Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Parse response",
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "// Tests",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has sessionId', function() {",
+                  "    pm.expect(jsonData).to.have.property('sessionId');",
+                  "});",
+                  "",
+                  "pm.test('Response has responses array', function() {",
+                  "    pm.expect(jsonData).to.have.property('responses');",
+                  "    pm.expect(jsonData.responses).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Save sessionId for subsequent requests",
+                  "if (jsonData.sessionId) {",
+                  "    pm.collectionVariables.set('sessionId', jsonData.sessionId);",
+                  "    console.log('Session ID saved:', jsonData.sessionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/init",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["init"]
+            },
+            "description": "Initialize a new chat session.\n\nThis creates a new session and returns a greeting message."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"userId\": \"user_123\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"sessionId\": \"abc123-def456\",\n    \"responses\": [\n        {\n            \"text\": \"Hello! How can I help you today?\",\n            \"recipient_id\": \"abc123-def456\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Send Message (Webhook)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has sessionId', function() {",
+                  "    pm.expect(jsonData).to.have.property('sessionId');",
+                  "});",
+                  "",
+                  "pm.test('Response has responses array', function() {",
+                  "    pm.expect(jsonData).to.have.property('responses');",
+                  "});",
+                  "",
+                  "// Log if handover was triggered",
+                  "if (jsonData.handover) {",
+                  "    console.log('Handover triggered! Reason:', jsonData.handover_reason);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"Hello, I need help with my order\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/webhook",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["webhook"]
+            },
+            "description": "Send a user message to the chatbot.\n\nThe bot will process the message through Rasa and return responses. If handover rules are triggered, the response will include `handover: true`."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Send Message - Trigger Handover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Handover may be triggered', function() {",
+                  "    // This message contains keywords that may trigger handover",
+                  "    console.log('Handover:', jsonData.handover);",
+                  "    console.log('Response:', JSON.stringify(jsonData.responses));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"I want to talk to a human agent please\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/webhook",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["webhook"]
+            },
+            "description": "Send a message that should trigger handover rules.\n\nKeywords like 'human', 'agent', 'talk to someone' should trigger the handover flow."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Poll for Agent Messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has responses array', function() {",
+                  "    pm.expect(jsonData).to.have.property('responses');",
+                  "});",
+                  "",
+                  "if (jsonData.responses && jsonData.responses.length > 0) {",
+                  "    console.log('Received messages:', jsonData.responses);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/poll/{{sessionId}}",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["poll", "{{sessionId}}"]
+            },
+            "description": "Poll for pending agent messages.\n\nCall this periodically from the frontend to check for new messages from agents during handover mode."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🤝 Handover Operations",
+      "description": "Agent handover related endpoints",
+      "item": [
+        {
+          "name": "Get Handover Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has status', function() {",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('handover_active');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/handover-status/{{sessionId}}",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["handover-status", "{{sessionId}}"]
+            },
+            "description": "Get the handover status of a session.\n\nReturns whether the session is in AI mode, pending handover, or agent mode."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Handover Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"handover_active\": true,\n    \"reason\": \"Manually triggered handover\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/handover-status",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["handover-status"]
+            },
+            "description": "Manually update handover status.\n\nUseful for external systems to trigger or cancel handover."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Agent Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Message queued', function() {",
+                  "    pm.expect(jsonData.status).to.equal('queued');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"agentId\": \"agent_001\",\n    \"agentName\": \"John Support\",\n    \"text\": \"Hi! I'm John from support. How can I help you today?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/agent-msg",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["agent-msg"]
+            },
+            "description": "Send a message as an agent.\n\nThis endpoint is called by the conversation server when an agent sends a message. The message is queued for the user to poll."
+          },
+          "response": []
+        },
+        {
+          "name": "Agent Release Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Session released', function() {",
+                  "    pm.expect(jsonData.status).to.equal('released');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionId\": \"{{sessionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/agent-release",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["agent-release"]
+            },
+            "description": "Release a session from agent mode.\n\nThe bot will resume AI mode and respond to user messages again."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin API - Rules",
+      "description": "Manage handover rules",
+      "item": [
+        {
+          "name": "List All Rules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has rules array', function() {",
+                  "    pm.expect(jsonData).to.have.property('rules');",
+                  "    pm.expect(jsonData.rules).to.be.an('array');",
+                  "});",
+                  "",
+                  "console.log('Total rules:', jsonData.rules.length);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules"]
+            },
+            "description": "Get all configured handover rules."
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Rule - Keyword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Rule created with ID', function() {",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "});",
+                  "",
+                  "// Save rule ID for later",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('newRuleId', jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"VIP Customer Keywords\",\n    \"type\": \"keyword\",\n    \"keywords\": [\"vip\", \"premium\", \"priority\", \"urgent\"],\n    \"priority\": 95,\n    \"enabled\": true,\n    \"message\": \"I see you're a VIP customer. Connecting you to our priority support team.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules"]
+            },
+            "description": "Create a new keyword-based handover rule."
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Rule - Intent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Refund Request Intent\",\n    \"type\": \"intent\",\n    \"intents\": [\"request_refund\", \"cancel_order\"],\n    \"priority\": 80,\n    \"enabled\": true,\n    \"message\": \"I understand you want a refund. Let me connect you with our billing team.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules"]
+            },
+            "description": "Create a new intent-based handover rule."
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Rule - Confidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Low Confidence Threshold\",\n    \"type\": \"confidence\",\n    \"threshold\": 0.4,\n    \"priority\": 60,\n    \"enabled\": true,\n    \"message\": \"I'm not quite sure I understand. Let me connect you with a human agent.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules"]
+            },
+            "description": "Create a rule that triggers when NLU confidence is below threshold."
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Rule - Fallback Count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Multiple Fallbacks\",\n    \"type\": \"fallback_count\",\n    \"threshold\": 3,\n    \"priority\": 70,\n    \"enabled\": true,\n    \"message\": \"I seem to be having trouble understanding you. Let me get a human agent to help.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules"]
+            },
+            "description": "Create a rule that triggers after N consecutive fallback responses."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Rule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"enabled\": false,\n    \"priority\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules/{{newRuleId}}",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules", "{{newRuleId}}"]
+            },
+            "description": "Update an existing rule. Only provided fields are updated."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Rule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/rules/{{newRuleId}}",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "rules", "{{newRuleId}}"]
+            },
+            "description": "Delete a handover rule."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Admin API - Sessions",
+      "description": "Manage chat sessions",
+      "item": [
+        {
+          "name": "List All Sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has sessions array', function() {",
+                  "    pm.expect(jsonData).to.have.property('sessions');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/sessions",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "sessions"]
+            },
+            "description": "Get all active sessions."
+          },
+          "response": []
+        },
+        {
+          "name": "List Sessions - Filter by Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/sessions?status=agent_mode",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "sessions"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "agent_mode",
+                  "description": "Filter: ai_mode, handover_pending, agent_mode, closed"
+                }
+              ]
+            },
+            "description": "Get sessions filtered by status."
+          },
+          "response": []
+        },
+        {
+          "name": "Force Handover",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Admin initiated handover\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/sessions/{{sessionId}}/force-handover",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "sessions", "{{sessionId}}", "force-handover"]
+            },
+            "description": "Force a session into handover mode."
+          },
+          "response": []
+        },
+        {
+          "name": "Force Release",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/sessions/{{sessionId}}/force-release",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "sessions", "{{sessionId}}", "force-release"]
+            },
+            "description": "Force release a session from handover mode."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔧 Admin API - Config",
+      "description": "Configuration management",
+      "item": [
+        {
+          "name": "Get Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has bot config', function() {",
+                  "    pm.expect(jsonData).to.have.property('bot');",
+                  "});",
+                  "",
+                  "pm.test('Has api config', function() {",
+                  "    pm.expect(jsonData).to.have.property('api');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/config",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "config"]
+            },
+            "description": "Get all configuration settings."
+          },
+          "response": []
+        },
+        {
+          "name": "Reload Configuration",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/config/reload",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "config", "reload"]
+            },
+            "description": "Hot-reload configuration from files."
+          },
+          "response": []
+        },
+        {
+          "name": "Get System Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has session stats', function() {",
+                  "    pm.expect(jsonData).to.have.property('total_sessions');",
+                  "});",
+                  "",
+                  "console.log('Stats:', JSON.stringify(jsonData, null, 2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/stats",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "stats"]
+            },
+            "description": "Get system statistics."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔌 Backend Connection",
+      "description": "Backend server connection management",
+      "item": [
+        {
+          "name": "Get Backend Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has standalone_mode flag', function() {",
+                  "    pm.expect(jsonData).to.have.property('standalone_mode');",
+                  "});",
+                  "",
+                  "console.log('Backend Status:', JSON.stringify(jsonData, null, 2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/backend/status",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "backend", "status"]
+            },
+            "description": "Get detailed backend connection status including standalone mode, connection state, and health check results."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Server Mode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has standalone_mode in response', function() {",
+                  "    pm.expect(jsonData).to.have.property('standalone_mode');",
+                  "});",
+                  "",
+                  "console.log('Mode toggled:', jsonData);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"standalone_mode\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/backend/toggle-mode",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "backend", "toggle-mode"]
+            },
+            "description": "Toggle between standalone and connected mode. If standalone_mode is not provided, it will toggle to the opposite mode."
+          },
+          "response": []
+        },
+        {
+          "name": "Test Backend Connection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has connected status', function() {",
+                  "    pm.expect(jsonData).to.have.property('connected');",
+                  "});",
+                  "",
+                  "if (jsonData.connected) {",
+                  "    console.log('Backend connection successful!');",
+                  "} else {",
+                  "    console.log('Backend connection failed:', jsonData.message);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/admin/backend/test-connection",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["admin", "backend", "test-connection"]
+            },
+            "description": "Test connection to the conversation server. Returns connection status and any error messages."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❤️ Health & Status",
+      "description": "Health check endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Server is healthy', function() {",
+                  "    pm.expect(['healthy', 'degraded']).to.include(jsonData.status);",
+                  "});",
+                  "",
+                  "console.log('Health:', jsonData);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{channelPath}}/health",
+              "host": ["{{baseUrl}}{{channelPath}}"],
+              "path": ["health"]
+            },
+            "description": "Check server health status."
+          },
+          "response": []
+        },
+        {
+          "name": "Rasa Server Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["status"]
+            },
+            "description": "Get Rasa server status (native endpoint)."
+          },
+          "response": []
+        },
+        {
+          "name": "Rasa Version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/version",
+              "host": ["{{baseUrl}}"],
+              "path": ["version"]
+            },
+            "description": "Get Rasa version info."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🧪 Test Scenarios",
+      "description": "Complete test flows",
+      "item": [
+        {
+          "name": "Full Chat Flow",
+          "item": [
+            {
+              "name": "1. Init Session",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "pm.collectionVariables.set('sessionId', jsonData.sessionId);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"userId\": \"flow_test_user\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/init",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["init"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2. Send Greeting",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"Hi there!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/webhook",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["webhook"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3. Ask Question",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"What can you help me with?\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/webhook",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["webhook"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "4. Request Human",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"I need to speak with a human agent\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/webhook",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["webhook"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "5. Check Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/handover-status/{{sessionId}}",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["handover-status", "{{sessionId}}"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "6. Agent Sends Message",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"agentId\": \"agent_jane\",\n    \"agentName\": \"Jane\",\n    \"text\": \"Hello! I'm Jane. How can I assist you today?\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/agent-msg",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["agent-msg"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "7. Poll for Agent Message",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/poll/{{sessionId}}",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["poll", "{{sessionId}}"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "8. User Reply During Handover",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"Hi Jane, I have a billing question.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/webhook",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["webhook"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "9. Agent Releases Session",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/agent-release",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["agent-release"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10. Bot Resumes",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"text\": \"Thanks for the help!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}{{channelPath}}/webhook",
+                  "host": ["{{baseUrl}}{{channelPath}}"],
+                  "path": ["webhook"]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
